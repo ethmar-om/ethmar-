@@ -1,0 +1,452 @@
+import { useState } from "react";
+
+const C = {
+  navy:"#0B1D35",navyMid:"#102847",navyLt:"#1A3A5C",
+  gold:"#C9A84C",goldLt:"#E8C96A",
+  green:"#0D7A5F",greenBg:"#E6F7F2",
+  cream:"#F6F4F0",white:"#FFFFFF",
+  border:"#E4E7EC",text:"#111827",muted:"#6B7280",
+  tagBg:"#EFF6FF",tagTxt:"#1D4ED8",
+};
+
+const PROPS=[
+  {id:"ETH-001",badge:"عائد مرتفع",cat:"عمارة سكنية تجارية",
+   title:"عمارة الأندلس — الخوير",area:"الخوير · مسقط",
+   desc:"أرضي + 7 طوابق · 18 شقة سكنية · 6 محلات تجارية",
+   roi:8.4,rent:"168,000",occ:94,sqm:"1,050",price:"2,000,000",yrs:3,
+   bg:["#1A3355","#091628"],featured:true},
+  {id:"ETH-002",cat:"مستودع صناعي",
+   title:"مستودع غلا الصناعية",area:"غلا الصناعية · مسقط",
+   desc:"طابق واحد · 2,400 م² · مستأجر لوجستي",
+   roi:9.2,rent:"38,400",occ:100,sqm:"175",price:"420,000",yrs:4,
+   bg:["#1C3A2E","#081A15"]},
+  {id:"ETH-003",cat:"محطة وقود",
+   title:"محطة وقود — صحار",area:"الباطنة الشمالية · صحار",
+   desc:"مبنى خدمات + رصيف تعبئة · عقد تشغيل OOMCO",
+   roi:11.5,rent:"92,000",occ:100,sqm:"—",price:"800,000",yrs:15,
+   bg:["#2A1F0A","#100B03"]},
+  {id:"ETH-004",cat:"مبنى إداري تجاري",
+   title:"برج المعبيلة الإداري",area:"المعبيلة الجنوبية · مسقط",
+   desc:"طابقان إداريان · 12 وحدة مكتبية · 700 م²",
+   roi:7.6,rent:"45,600",occ:88,sqm:"850",price:"600,000",yrs:2,
+   bg:["#1A2535","#080F1A"]},
+  {id:"ETH-005",cat:"منشأة صناعية",
+   title:"مستودع مزدوج — الدقم",area:"المنطقة الاقتصادية · الدقم",
+   desc:"أرضي · 4,200 م² · مستأجر صناعي · تجديد تلقائي",
+   roi:13.0,rent:"52,000",occ:100,sqm:"90",price:"400,000",yrs:5,
+   bg:["#1A2E1F","#080F0A"]},
+  {id:"ETH-006",cat:"محلات تجارية مؤجرة",
+   title:"مجمع محلات — طريق الموج",area:"طريق الموج · مسقط",
+   desc:"أرضي · 4 محلات مستقلة · واجهة شارع رئيسي",
+   roi:6.8,rent:"20,400",occ:100,sqm:"1,200",price:"300,000",yrs:3,
+   bg:["#1A2030","#080B15"]},
+];
+
+const CATS=["جميع الأصناف","عمائر سكنية تجارية","مستودعات صناعية","محطات الوقود","محلات تجارية","مبانٍ إدارية","منشآت صناعية"];
+
+function Bldg({bg,type}){
+  const id="g"+bg[0].replace(/[^a-z0-9]/gi,"");
+  const w=type,iw=w.includes("مستودع")||w.includes("منشأة"),is=w.includes("محطة"),ish=w.includes("محلات");
+  return(
+    <svg viewBox="0 0 280 178" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor={bg[0]}/><stop offset="100%" stopColor={bg[1]}/>
+      </linearGradient></defs>
+      <rect width="280" height="178" fill={`url(#${id})`}/>
+      {is&&<>
+        <rect x="22" y="66" width="236" height="9" rx="2" fill="white" fillOpacity=".22"/>
+        <rect x="50" y="75" width="7" height="103" fill="white" fillOpacity=".14"/>
+        <rect x="223" y="75" width="7" height="103" fill="white" fillOpacity=".14"/>
+        <rect x="72" y="102" width="52" height="76" rx="3" fill="white" fillOpacity=".07" stroke="white" strokeOpacity=".15"/>
+        <rect x="156" y="102" width="52" height="76" rx="3" fill="white" fillOpacity=".07" stroke="white" strokeOpacity=".15"/>
+        <rect x="85" y="112" width="16" height="22" rx="2" fill={C.gold} fillOpacity=".4"/>
+        <rect x="169" y="112" width="16" height="22" rx="2" fill={C.gold} fillOpacity=".4"/>
+        <rect x="108" y="26" width="64" height="30" rx="4" fill={C.gold} fillOpacity=".2" stroke={C.gold} strokeOpacity=".35"/>
+      </>}
+      {iw&&<>
+        <rect x="24" y="58" width="232" height="120" fill="white" fillOpacity=".05" stroke="white" strokeOpacity=".14"/>
+        <path d="M24 58L140 16L256 58" stroke="white" strokeOpacity=".2" strokeWidth="1.5"/>
+        {[44,98,152,206].map((x,i)=><rect key={i} x={x} y="76" width="46" height="102" fill="white" fillOpacity=".07" stroke="white" strokeOpacity=".09"/>)}
+        <rect x="107" y="112" width="66" height="66" fill="white" fillOpacity=".1" stroke="white" strokeOpacity=".18"/>
+      </>}
+      {ish&&<>
+        <rect x="14" y="88" width="252" height="90" fill="white" fillOpacity=".05" stroke="white" strokeOpacity=".13"/>
+        {[20,80,140,200].map((x,i)=><g key={i}>
+          <rect x={x} y="94" width="56" height="84" fill="white" fillOpacity=".07" stroke="white" strokeOpacity=".1"/>
+          <rect x={x+8} y="103" width="22" height="20" rx="1" fill={i%2===0?C.gold:"white"} fillOpacity={i%2===0?.35:.14}/>
+        </g>)}
+        <rect x="14" y="36" width="252" height="48" fill="white" fillOpacity=".03" stroke="white" strokeOpacity=".1"/>
+      </>}
+      {!is&&!iw&&!ish&&<>
+        <rect x="78" y="20" width="124" height="158" fill="white" fillOpacity=".05" stroke="white" strokeOpacity=".14"/>
+        {[36,58,80,102,124].map((y,ri)=>[0,1,2,3].map(ci=>(
+          <rect key={`${ri}${ci}`} x={90+ci*27} y={y} width="18" height="14" rx="1"
+            fill={ri===2&&ci===2?C.gold:"white"}
+            fillOpacity={ri===2&&ci===2?.4:.08+((ri+ci)%3)*.05}/>
+        )))}
+        <rect x="82" y="152" width="40" height="26" fill="white" fillOpacity=".07" stroke="white" strokeOpacity=".1"/>
+        <rect x="130" y="152" width="40" height="26" fill="white" fillOpacity=".07" stroke="white" strokeOpacity=".1"/>
+        <rect x="12" y="66" width="60" height="112" fill="white" fillOpacity=".03" stroke="white" strokeOpacity=".07"/>
+        <rect x="208" y="80" width="60" height="98" fill="white" fillOpacity=".03" stroke="white" strokeOpacity=".07"/>
+      </>}
+    </svg>
+  );
+}
+
+function Card({p}){
+  const[fav,setFav]=useState(false);
+  const rc=p.roi>=10?C.green:p.roi>=8?"#7A5F00":C.navy;
+  return(
+    <div style={{background:C.white,borderRadius:12,border:`1px solid ${C.border}`,overflow:"hidden",cursor:"pointer",transition:"all .2s",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}
+      onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-2px)";e.currentTarget.style.boxShadow="0 10px 32px rgba(0,0,0,.13)";e.currentTarget.style.borderColor="rgba(201,168,76,.4)";}}
+      onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="0 1px 4px rgba(0,0,0,.06)";e.currentTarget.style.borderColor=C.border;}}>
+      <div style={{position:"relative",height:178}}>
+        <Bldg bg={p.bg} type={p.cat}/>
+        <button onClick={e=>{e.stopPropagation();setFav(!fav);}}
+          style={{position:"absolute",top:9,left:9,width:29,height:29,background:"rgba(255,255,255,.92)",border:"none",borderRadius:6,cursor:"pointer",fontSize:14,color:fav?"#E53E3E":C.muted,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          {fav?"♥":"♡"}
+        </button>
+        <div style={{position:"absolute",bottom:9,right:9,background:"rgba(10,24,42,.88)",backdropFilter:"blur(4px)",border:"1px solid rgba(201,168,76,.35)",borderRadius:8,padding:"5px 11px",textAlign:"center"}}>
+          <div style={{fontSize:15,fontWeight:700,color:C.goldLt,lineHeight:1}}>{p.roi}%</div>
+          <div style={{fontSize:8.5,color:"rgba(255,255,255,.5)",marginTop:1}}>العائد السنوي</div>
+        </div>
+        {p.badge&&<div style={{position:"absolute",top:9,right:9,background:C.green,color:"#fff",fontSize:10,fontWeight:700,padding:"3px 9px",borderRadius:100}}>{p.badge}</div>}
+      </div>
+      <div style={{padding:"13px 13px 11px"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:5}}>
+          <span style={{fontSize:10,fontWeight:700,color:C.tagTxt,background:C.tagBg,padding:"2px 8px",borderRadius:100}}>{p.cat}</span>
+          <span style={{fontSize:10,color:"#9CA3AF"}}>{p.id}</span>
+        </div>
+        <h3 style={{fontSize:13.5,fontWeight:700,color:C.text,marginBottom:3,lineHeight:1.3}}>{p.title}</h3>
+        <div style={{fontSize:11,color:C.muted,marginBottom:2}}>📍 {p.area}</div>
+        <div style={{fontSize:10.5,color:C.muted,marginBottom:8}}>{p.desc}</div>
+        <div style={{display:"flex",alignItems:"center",gap:5,fontSize:10.5,color:C.green,fontWeight:600,marginBottom:9}}>
+          <span style={{width:5,height:5,background:C.green,borderRadius:"50%",display:"inline-block"}}/>
+          عقد إيجار ساري وموثق · {p.yrs} سنوات
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1px 1fr 1px 1fr",background:"#FAFAFA",border:"1px solid #F0F1F3",borderRadius:8,padding:"9px 0",marginBottom:11}}>
+          {[{v:`${p.roi}%`,l:"العائد السنوي",c:rc},{v:Number(p.rent).toLocaleString(),l:"الإيجار السنوي",c:C.text},{v:`${p.occ}%`,l:"نسبة الإشغال",c:p.occ===100?C.green:C.text}].map((m,i)=>(
+            <>{i>0&&<div key={"d"+i} style={{background:C.border}}/>}
+            <div key={i} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:2,padding:"0 4px"}}>
+              <span style={{fontSize:12,fontWeight:700,color:m.c}}>{m.v}</span>
+              <span style={{fontSize:9,color:C.muted,textAlign:"center",lineHeight:1.2}}>{m.l}</span>
+            </div></>
+          ))}
+        </div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",paddingTop:9,borderTop:`1px solid ${C.border}`}}>
+          <div>
+            <div style={{fontSize:14.5,fontWeight:700,color:C.navy,lineHeight:1}}>{Number(p.price).toLocaleString()} ر.ع.</div>
+            <div style={{fontSize:9,color:C.muted,marginTop:2}}>سعر المتر: {p.sqm} ر.ع./م²</div>
+          </div>
+          <button style={{background:C.navy,color:"#fff",border:"none",padding:"6px 13px",borderRadius:7,fontFamily:"inherit",fontSize:11.5,fontWeight:600,cursor:"pointer"}}>ملف الأصل</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SecTitle({t}){
+  return(
+    <h2 style={{fontSize:16.5,fontWeight:700,color:C.navy,display:"flex",alignItems:"center",gap:9,marginBottom:2}}>
+      <span style={{display:"inline-block",width:4,height:17,background:`linear-gradient(to bottom,${C.gold},${C.goldLt})`,borderRadius:2,flexShrink:0}}/>
+      {t}
+    </h2>
+  );
+}
+
+function FSec({title,children}){
+  return(
+    <div style={{marginBottom:17}}>
+      <div style={{fontSize:10,fontWeight:700,color:C.muted,letterSpacing:".6px",textTransform:"uppercase",marginBottom:8}}>{title}</div>
+      {children}
+    </div>
+  );
+}
+
+function Chk({label,count,checked=false}){
+  return(
+    <label style={{display:"flex",alignItems:"center",gap:7,marginBottom:6,cursor:"pointer"}}>
+      <input type="checkbox" defaultChecked={checked} style={{accentColor:C.navy,width:14,height:14}}/>
+      <span style={{fontSize:12,flex:1,color:C.text}}>{label}</span>
+      {count&&<span style={{fontSize:10,color:C.muted,background:"#F3F4F6",padding:"1px 6px",borderRadius:100}}>{count}</span>}
+    </label>
+  );
+}
+
+export default function Ethmar(){
+  const[cat,setCat]=useState(0);
+  const[roi,setRoi]=useState(5);
+  const[sort,setSort]=useState("roi");
+  const fp=PROPS.filter(p=>p.roi>=roi).sort((a,b)=>sort==="roi"?b.roi-a.roi:sort==="pa"?+a.price.replace(/,/g,"")-+b.price.replace(/,/g,""):+b.price.replace(/,/g,"")-+a.price.replace(/,/g,""));
+  const ft=PROPS[0];
+
+  return(
+    <div style={{fontFamily:"'IBM Plex Sans Arabic','Segoe UI',sans-serif",direction:"rtl",background:C.cream,minHeight:"100vh",fontSize:14}}>
+
+      {/* NAV */}
+      <nav style={{background:C.navy,position:"sticky",top:0,zIndex:200,borderBottom:"1px solid rgba(201,168,76,.14)"}}>
+        <div style={{maxWidth:1240,margin:"0 auto",padding:"0 20px",height:54,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+          <div style={{display:"flex",alignItems:"center",gap:9,flexShrink:0}}>
+            <div style={{width:31,height:31,background:`linear-gradient(135deg,${C.gold},${C.goldLt})`,borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>🏛</div>
+            <div>
+              <div style={{fontSize:15,fontWeight:700,color:"#fff",lineHeight:1.1}}>إثمار</div>
+              <div style={{fontSize:8,color:C.gold,letterSpacing:"1.5px"}}>ETHMAR · OMAN</div>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:2,flex:1,justifyContent:"center"}}>
+            {["استعراض العقارات","المناطق الاستثمارية","تقييم الأصول","مشاريع التطوير","التقارير"].map((l,i)=>(
+              <a key={i} href="#" style={{color:i===0?C.gold:"rgba(255,255,255,.6)",textDecoration:"none",fontSize:12,fontWeight:500,padding:"5px 10px",borderRadius:5}}>{l}</a>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:7,flexShrink:0}}>
+            <button style={{background:"transparent",border:"1px solid rgba(255,255,255,.15)",color:"rgba(255,255,255,.7)",padding:"5px 12px",borderRadius:5,fontFamily:"inherit",fontSize:11.5,cursor:"pointer"}}>تسجيل الدخول</button>
+            <button style={{background:`linear-gradient(135deg,${C.gold},${C.goldLt})`,border:"none",color:C.navy,padding:"6px 14px",borderRadius:5,fontFamily:"inherit",fontSize:11.5,fontWeight:700,cursor:"pointer"}}>أدرج عقارك</button>
+          </div>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <div style={{background:`linear-gradient(160deg,${C.navy} 0%,${C.navyMid} 55%,#0E2240 100%)`,padding:"40px 20px 50px",position:"relative",overflow:"hidden"}}>
+        <div style={{maxWidth:1240,margin:"0 auto",position:"relative",zIndex:1}}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:7,background:"rgba(201,168,76,.12)",border:"1px solid rgba(201,168,76,.25)",color:C.goldLt,fontSize:11,padding:"4px 12px",borderRadius:100,marginBottom:14}}>
+            <span style={{width:5,height:5,background:C.gold,borderRadius:"50%",display:"inline-block"}}/>
+            المنصة المتخصصة في الأصول العقارية المدرة للدخل — سلطنة عمان
+          </div>
+          <h1 style={{fontSize:36,fontWeight:700,color:"#fff",lineHeight:1.22,marginBottom:11,maxWidth:560}}>
+            اكتشف أصولاً عقارية<br/>
+            <span style={{color:C.gold}}>ذات دخل إيجاري ثابت</span><br/>
+            <span style={{fontSize:24,fontWeight:300,color:"rgba(255,255,255,.7)"}}>عوائد محسوبة · عقود موثقة · بيانات شفافة</span>
+          </h1>
+
+          {/* Search */}
+          <div style={{background:C.white,borderRadius:10,boxShadow:"0 12px 40px rgba(0,0,0,.18)",display:"flex",alignItems:"center",maxWidth:780,marginBottom:22}}>
+            {[
+              {lbl:"نوع الأصل",opts:["جميع الأصناف","عمارة سكنية تجارية","مستودع صناعي","محطة وقود","محلات تجارية","مبنى إداري"]},
+              {lbl:"المنطقة",opts:["كل مناطق عمان","مسقط","صحار","صلالة","نزوى","الدقم"]},
+              {lbl:"الحد الأدنى للعائد",opts:["أي عائد","5%+","7%+","9%+","11%+"]},
+            ].map((seg,i)=>(
+              <div key={i} style={{display:"flex",flex:1}}>
+                {i>0&&<div style={{width:1,background:C.border,alignSelf:"stretch"}}/>}
+                <div style={{padding:"9px 13px",flex:1,minWidth:0}}>
+                  <div style={{fontSize:9,fontWeight:700,color:C.muted,letterSpacing:".7px",textTransform:"uppercase",marginBottom:3}}>{seg.lbl}</div>
+                  <select style={{border:"none",outline:"none",fontFamily:"inherit",fontSize:12.5,fontWeight:500,color:C.text,background:"transparent",width:"100%",appearance:"none",cursor:"pointer",direction:"rtl"}}>
+                    {seg.opts.map(o=><option key={o}>{o}</option>)}
+                  </select>
+                </div>
+              </div>
+            ))}
+            <div style={{width:1,background:C.border,alignSelf:"stretch"}}/>
+            <div style={{padding:"9px 13px",flex:1}}>
+              <div style={{fontSize:9,fontWeight:700,color:C.muted,letterSpacing:".7px",textTransform:"uppercase",marginBottom:3}}>السعر الأقصى (ر.ع.)</div>
+              <input placeholder="مثال: 1,000,000" style={{border:"none",outline:"none",fontFamily:"inherit",fontSize:12.5,fontWeight:500,color:C.text,background:"transparent",width:"100%"}}/>
+            </div>
+            <button style={{background:`linear-gradient(135deg,${C.gold},${C.goldLt})`,border:"none",color:C.navy,padding:"0 18px",alignSelf:"stretch",margin:4,borderRadius:7,fontSize:16,cursor:"pointer",flexShrink:0,fontWeight:700}}>←</button>
+          </div>
+
+          {/* Stats */}
+          <div style={{display:"flex",alignItems:"center",gap:22,flexWrap:"wrap"}}>
+            {[["1,240+","أصل عقاري مدرج"],["3.38B ر.ع.","حجم السوق 2024"],["7.8%","متوسط العائد الإيجاري"],["100%","عقود إيجار موثقة"]].map((s,i)=>(
+              <div key={i} style={{display:"flex",alignItems:"center",gap:22}}>
+                {i>0&&<div style={{width:1,height:26,background:"rgba(255,255,255,.12)"}}/>}
+                <div>
+                  <div style={{fontSize:17,fontWeight:700,color:"#fff",lineHeight:1}}>{s[0]}</div>
+                  <div style={{fontSize:10,color:"rgba(255,255,255,.44)",marginTop:2}}>{s[1]}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* TRUST */}
+      <div style={{background:C.navyMid,borderBottom:"1px solid rgba(201,168,76,.1)"}}>
+        <div style={{maxWidth:1240,margin:"0 auto",padding:"12px 20px",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap",justifyContent:"space-between"}}>
+          {[["🔏","عقود إيجار موثقة","التحقق قبل النشر"],["📊","بيانات العائد الصافي","نسب حقيقية لا تقديرية"],["📐","سعر المتر المربع","مقارنة بمتوسط المنطقة"],["🏦","التمويل المصرفي","بنوك عمان الرائدة"],["✅","نسبة الإشغال الفعلية","مُعتمدة من عقود سارية"]].map(([ic,tt,sb],i)=>(
+            <div key={i} style={{display:"flex",alignItems:"center",gap:8}}>
+              {i>0&&<div style={{width:1,height:26,background:"rgba(255,255,255,.08)",marginLeft:4}}/>}
+              <div style={{width:30,height:30,background:"rgba(201,168,76,.12)",border:"1px solid rgba(201,168,76,.18)",borderRadius:6,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,flexShrink:0}}>{ic}</div>
+              <div>
+                <div style={{fontSize:11,fontWeight:600,color:"#fff",whiteSpace:"nowrap"}}>{tt}</div>
+                <div style={{fontSize:9.5,color:"rgba(255,255,255,.36)"}}>{sb}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CATEGORY TABS */}
+      <div style={{background:C.white,borderBottom:`1px solid ${C.border}`,position:"sticky",top:54,zIndex:100}}>
+        <div style={{maxWidth:1240,margin:"0 auto",padding:"0 20px",display:"flex",gap:2,overflowX:"auto",scrollbarWidth:"none"}}>
+          {CATS.map((c,i)=>(
+            <button key={i} onClick={()=>setCat(i)} style={{border:"none",background:"none",fontFamily:"inherit",fontSize:12.5,fontWeight:cat===i?700:500,color:cat===i?C.navy:C.muted,padding:"11px 13px",whiteSpace:"nowrap",cursor:"pointer",borderBottom:`2.5px solid ${cat===i?C.gold:"transparent"}`,transition:"all .15s"}}>{c}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* MAIN */}
+      <div style={{maxWidth:1240,margin:"0 auto",padding:"22px 20px 52px",display:"grid",gridTemplateColumns:"248px 1fr",gap:20,alignItems:"start"}}>
+
+        {/* SIDEBAR */}
+        <div style={{position:"sticky",top:108,display:"flex",flexDirection:"column",gap:13}}>
+          <div style={{background:C.white,border:`1px solid ${C.border}`,borderRadius:11,overflow:"hidden"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"11px 15px",borderBottom:`1px solid ${C.border}`}}>
+              <span style={{fontSize:12,fontWeight:700,color:C.text}}>تصفية النتائج</span>
+              <button style={{fontSize:11,color:C.gold,background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",fontWeight:600}}>إعادة تعيين</button>
+            </div>
+            <div style={{padding:"14px 15px"}}>
+              <FSec title="نوع الأصل العقاري">
+                {[["عمائر سكنية تجارية",487],["مستودعات صناعية",214],["محطات الوقود",89],["محلات تجارية",312],["مبانٍ إدارية",138],["منشآت صناعية",48]].map(([n,c])=><Chk key={n} label={n} count={c} checked={n.includes("عمائر")}/>)}
+              </FSec>
+              <FSec title="الحد الأدنى للعائد الإيجاري">
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                  <span style={{fontSize:19,fontWeight:700,color:C.navy}}>{roi}%</span>
+                  <span style={{fontSize:9.5,color:C.muted,alignSelf:"flex-end",marginBottom:2}}>سنوياً فأعلى</span>
+                </div>
+                <input type="range" min={3} max={15} value={roi} onChange={e=>setRoi(+e.target.value)} style={{width:"100%",accentColor:C.gold}}/>
+                <div style={{display:"flex",justifyContent:"space-between",marginTop:2}}>
+                  <span style={{fontSize:9.5,color:C.muted}}>3%</span>
+                  <span style={{fontSize:9.5,color:C.muted}}>15%+</span>
+                </div>
+              </FSec>
+              <FSec title="نطاق السعر (ر.ع.)">
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+                  <input placeholder="الحد الأدنى" style={{border:`1px solid ${C.border}`,borderRadius:6,padding:"5px 8px",fontFamily:"inherit",fontSize:11.5,outline:"none",width:"100%",textAlign:"right"}}/>
+                  <input placeholder="الحد الأقصى" style={{border:`1px solid ${C.border}`,borderRadius:6,padding:"5px 8px",fontFamily:"inherit",fontSize:11.5,outline:"none",width:"100%",textAlign:"right"}}/>
+                </div>
+              </FSec>
+              <FSec title="المنطقة الجغرافية">
+                {[["مسقط",620],["صحار",180],["صلالة",95],["نزوى",67],["الدقم",48]].map(([n,c])=><Chk key={n} label={n} count={c} checked={n==="مسقط"}/>)}
+              </FSec>
+              <FSec title="معايير التوثيق">
+                {["عقد إيجار ساري وموثق","نسبة إشغال لا تقل عن 80%","مستأجر مؤسسي أو حكومي","مدة العقد تتجاوز 3 سنوات"].map(o=><Chk key={o} label={o} checked/>)}
+              </FSec>
+              <button style={{width:"100%",background:`linear-gradient(135deg,${C.navy},${C.navyLt})`,border:"none",color:"#fff",padding:"8px",borderRadius:7,fontFamily:"inherit",fontSize:12.5,fontWeight:700,cursor:"pointer"}}>
+                عرض النتائج ({fp.length})
+              </button>
+            </div>
+          </div>
+          <div style={{background:`linear-gradient(135deg,${C.navy},${C.navyMid})`,border:"1px solid rgba(201,168,76,.2)",borderRadius:11,padding:"16px 15px",textAlign:"center"}}>
+            <div style={{fontSize:20,marginBottom:7}}>🏦</div>
+            <div style={{fontSize:12.5,fontWeight:700,color:"#fff",marginBottom:5}}>التمويل العقاري</div>
+            <div style={{fontSize:11,color:"rgba(255,255,255,.45)",marginBottom:12,lineHeight:1.6}}>احصل على عرض تمويل من بنوك مسقط وظفار وصحار والبنك الوطني</div>
+            <button style={{width:"100%",background:`linear-gradient(135deg,${C.gold},${C.goldLt})`,border:"none",color:C.navy,padding:"8px",borderRadius:7,fontFamily:"inherit",fontSize:12,fontWeight:700,cursor:"pointer"}}>طلب عرض تمويل</button>
+          </div>
+        </div>
+
+        {/* LISTINGS */}
+        <div style={{display:"flex",flexDirection:"column",gap:22}}>
+
+          {/* Featured */}
+          <div>
+            <SecTitle t="أصل مميز للبيع"/>
+            <div style={{height:8}}/>
+            <div style={{background:C.white,border:`1px solid ${C.border}`,borderRadius:14,overflow:"hidden",display:"grid",gridTemplateColumns:"350px 1fr",boxShadow:"0 4px 18px rgba(0,0,0,.07)",transition:"all .2s"}}
+              onMouseEnter={e=>{e.currentTarget.style.boxShadow="0 10px 40px rgba(0,0,0,.13)";e.currentTarget.style.borderColor="rgba(201,168,76,.28)";}}
+              onMouseLeave={e=>{e.currentTarget.style.boxShadow="0 4px 18px rgba(0,0,0,.07)";e.currentTarget.style.borderColor=C.border;}}>
+              <div style={{position:"relative",minHeight:265}}>
+                <Bldg bg={ft.bg} type={ft.cat}/>
+                <div style={{position:"absolute",top:12,right:12,background:`linear-gradient(135deg,${C.gold},${C.goldLt})`,color:C.navy,fontSize:10.5,fontWeight:700,padding:"4px 11px",borderRadius:100}}>أصل مميز</div>
+                <div style={{position:"absolute",bottom:12,left:12,background:"rgba(10,24,42,.88)",backdropFilter:"blur(4px)",border:"1px solid rgba(201,168,76,.35)",borderRadius:9,padding:"7px 13px",textAlign:"center"}}>
+                  <div style={{fontSize:20,fontWeight:700,color:C.goldLt,lineHeight:1}}>{ft.roi}%</div>
+                  <div style={{fontSize:8.5,color:"rgba(255,255,255,.5)",marginTop:1}}>العائد السنوي</div>
+                </div>
+              </div>
+              <div style={{padding:"22px 24px",display:"flex",flexDirection:"column",gap:13}}>
+                <div style={{display:"flex",alignItems:"center",gap:8}}>
+                  <span style={{fontSize:10.5,fontWeight:700,color:C.tagTxt,background:C.tagBg,padding:"3px 10px",borderRadius:100,textTransform:"uppercase",letterSpacing:".4px"}}>{ft.cat}</span>
+                  <span style={{display:"flex",alignItems:"center",gap:4,fontSize:10.5,fontWeight:600,color:C.green,background:C.greenBg,padding:"3px 9px",borderRadius:100}}>✓ عقد موثق</span>
+                </div>
+                <div>
+                  <h2 style={{fontSize:19,fontWeight:700,color:C.text,lineHeight:1.3,marginBottom:4}}>
+                    {ft.title}<br/><span style={{fontSize:13,fontWeight:400,color:C.muted}}>{ft.area}</span>
+                  </h2>
+                  <div style={{fontSize:11.5,color:C.muted}}>{ft.desc}</div>
+                </div>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",border:`1px solid ${C.border}`,borderRadius:8,overflow:"hidden"}}>
+                  {[{l:"العائد السنوي",v:`${ft.roi}%`,c:C.green},{l:"الإيجار السنوي",v:`${Number(ft.rent).toLocaleString()} ر.ع.`,c:C.text},{l:"نسبة الإشغال",v:`${ft.occ}%`,c:"#7A5F00"},{l:"سعر المتر",v:`${ft.sqm} ر.ع.`,c:C.text}].map((m,i)=>(
+                    <div key={i} style={{padding:"10px 11px",borderLeft:i<3?`1px solid ${C.border}`:"none"}}>
+                      <div style={{fontSize:8.5,color:C.muted,textTransform:"uppercase",letterSpacing:".4px",marginBottom:3}}>{m.l}</div>
+                      <div style={{fontSize:13,fontWeight:700,color:m.c}}>{m.v}</div>
+                    </div>
+                  ))}
+                </div>
+                <div style={{fontSize:11,color:C.green,fontWeight:600,background:C.greenBg,padding:"7px 11px",borderRadius:6}}>
+                  ✓ عقد إيجار ساري · مدة العقد {ft.yrs} سنوات · شرط التجديد التلقائي
+                </div>
+                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                  <div>
+                    <div style={{fontSize:20,fontWeight:700,color:C.navy,lineHeight:1}}>{Number(ft.price).toLocaleString()} ر.ع.</div>
+                    <div style={{fontSize:10.5,color:C.muted,marginTop:2}}>السعر الإجمالي · رسوم الوساطة 3%</div>
+                  </div>
+                  <div style={{display:"flex",gap:7}}>
+                    <button style={{background:"transparent",border:`1.5px solid ${C.navy}`,color:C.navy,padding:"7px 13px",borderRadius:7,fontFamily:"inherit",fontSize:12,fontWeight:600,cursor:"pointer"}}>حفظ</button>
+                    <button style={{background:C.navy,border:"none",color:"#fff",padding:"7px 15px",borderRadius:7,fontFamily:"inherit",fontSize:12,fontWeight:600,cursor:"pointer"}}>عرض ملف الأصل</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Grid */}
+          <div>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:13}}>
+              <div>
+                <SecTitle t="فرص استثمارية متاحة"/>
+                <p style={{fontSize:11.5,color:C.muted,marginTop:2,paddingRight:13}}>
+                  <strong style={{color:C.text,fontSize:13}}>{fp.length}</strong> أصل مدرج · عائد لا يقل عن {roi}%
+                </p>
+              </div>
+              <select value={sort} onChange={e=>setSort(e.target.value)} style={{border:`1px solid ${C.border}`,borderRadius:6,padding:"5px 11px",fontFamily:"inherit",fontSize:12,color:C.text,outline:"none",background:C.white,cursor:"pointer",direction:"rtl"}}>
+                <option value="roi">أعلى عائد إيجاري</option>
+                <option value="pa">أدنى سعر</option>
+                <option value="pd">أعلى سعر</option>
+              </select>
+            </div>
+            {fp.length>0?(
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(285px,1fr))",gap:15}}>
+                {fp.map(p=><Card key={p.id} p={p}/>)}
+              </div>
+            ):(
+              <div style={{textAlign:"center",padding:"44px",background:C.white,borderRadius:12,border:`1px solid ${C.border}`}}>
+                <div style={{fontSize:28,marginBottom:9}}>🔍</div>
+                <div style={{fontSize:14,fontWeight:700,color:C.navy,marginBottom:5}}>لا توجد أصول بهذه المعايير</div>
+                <div style={{fontSize:12,color:C.muted}}>جرّب تقليل الحد الأدنى للعائد</div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* FOOTER */}
+      <footer style={{background:C.navy,borderTop:"1px solid rgba(255,255,255,.07)",padding:"32px 20px 18px"}}>
+        <div style={{maxWidth:1240,margin:"0 auto"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1.4fr 1fr 1fr 1fr",gap:28,marginBottom:24}}>
+            <div>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:9}}>
+                <div style={{width:28,height:28,background:`linear-gradient(135deg,${C.gold},${C.goldLt})`,borderRadius:6,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13}}>🏛</div>
+                <div><div style={{fontSize:14,fontWeight:700,color:"#fff"}}>إثمار</div><div style={{fontSize:7.5,color:C.gold,letterSpacing:"1.5px"}}>ETHMAR · OMAN</div></div>
+              </div>
+              <p style={{fontSize:11.5,color:"rgba(255,255,255,.36)",lineHeight:1.7,maxWidth:210}}>المنصة المتخصصة في الأصول العقارية المدرة للدخل بسلطنة عمان. بيانات محققة وعوائد إيجارية شفافة.</p>
+            </div>
+            {[
+              {t:"أصناف الأصول",ls:["عمائر سكنية تجارية","مستودعات صناعية","محطات الوقود","محلات تجارية","مبانٍ إدارية"]},
+              {t:"أدوات المستثمر",ls:["حاسبة العائد الإيجاري","طلب تمويل مصرفي","تقييم الأصول","مؤشرات السوق"]},
+              {t:"المنصة",ls:["من نحن","أدرج أصلك","أخبار السوق","تواصل معنا"]},
+            ].map(col=>(
+              <div key={col.t}>
+                <div style={{fontSize:9.5,fontWeight:700,color:"rgba(255,255,255,.32)",letterSpacing:"1px",textTransform:"uppercase",marginBottom:10}}>{col.t}</div>
+                {col.ls.map(l=><a key={l} href="#" style={{display:"block",fontSize:12,color:"rgba(255,255,255,.46)",textDecoration:"none",marginBottom:7}} onMouseEnter={e=>e.target.style.color=C.gold} onMouseLeave={e=>e.target.style.color="rgba(255,255,255,.46)"}>{l}</a>)}
+              </div>
+            ))}
+          </div>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",paddingTop:16,borderTop:"1px solid rgba(255,255,255,.07)"}}>
+            <span style={{fontSize:10.5,color:"rgba(255,255,255,.22)"}}>© 2025 إثمار Ethmar. جميع الحقوق محفوظة. سلطنة عمان.</span>
+            <div style={{display:"flex",gap:16}}>
+              {["سياسة الخصوصية","الشروط والأحكام","إخلاء المسؤولية"].map(l=><a key={l} href="#" style={{fontSize:10,color:"rgba(255,255,255,.22)",textDecoration:"none"}}>{l}</a>)}
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
